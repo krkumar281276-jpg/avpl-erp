@@ -1,0 +1,9 @@
+{
+  "name": "AVPL Unified ERP",
+  "short_name": "AVPL ERP",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "description": "Asha Ventures Pvt Ltd (GoCold) ERP — Online & Offline"
+}
