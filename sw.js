@@ -1,4 +1,4 @@
-const CACHE_NAME = 'avpl-erp-v22-cache';
+const CACHE_NAME = 'avpl-erp-v24-cache';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {

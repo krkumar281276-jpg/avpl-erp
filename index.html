@@ -13,7 +13,12 @@
     .table-wrap { overflow-x: auto; }
     input, select, textarea { border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; font-size: 12px; outline: none; }
     input:focus, select:focus, textarea:focus { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
-    @media print { .no-print { display: none !important; } }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      #docPrintModal { position: static !important; background: #fff !important; padding: 0 !important; }
+      #docPrintSheet { box-shadow: none !important; border: none !important; max-width: 100% !important; }
+    }
   </style>
 
   <link rel="manifest" href="manifest.json" />
@@ -5853,7 +5858,7 @@
             <tbody>${db.quotations.map(q => {
               const p = calcProvisions(q.basicPrice, q.transport, q.travelExp, q.loading, q.scaffoldMhe);
               const qCount = (q.boqItems || []).length;
-              return `<tr class="border-b last:border-0"><td class="p-2.5 font-semibold">${q.id}</td><td class="p-2.5">${q.stream}</td><td class="p-2.5"><b>${q.customer}</b><br/><span class="text-slate-500">${q.projectName}</span></td><td class="p-2.5 text-center"><span class="badge bg-slate-100 text-slate-800">${qCount} items</span></td><td class="p-2.5 text-right">${fmtINR(q.basicPrice)}</td><td class="p-2.5 text-right font-bold">${fmtINR(p.finalCost)}</td><td class="p-2.5 font-mono text-[11px]">${q.soNumber || q.status}</td><td class="p-2.5 text-right whitespace-nowrap">${q.status!=='Converted'?`<button onclick="convertQuoteToSO('${q.id}')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-1 rounded text-[11px] font-semibold">Finalize SO</button>`:'—'}</td></tr>`;
+              return `<tr class="border-b last:border-0"><td class="p-2.5 font-semibold">${q.id}</td><td class="p-2.5">${q.stream}</td><td class="p-2.5"><b>${q.customer}</b><br/><span class="text-slate-500">${q.projectName}</span></td><td class="p-2.5 text-center"><span class="badge bg-slate-100 text-slate-800">${qCount} items</span></td><td class="p-2.5 text-right">${fmtINR(q.basicPrice)}</td><td class="p-2.5 text-right font-bold">${fmtINR(p.finalCost)}</td><td class="p-2.5 font-mono text-[11px]">${q.soNumber || q.status}</td><td class="p-2.5 text-right whitespace-nowrap space-x-1"><button onclick="openEditQuoteModal('${q.id}')" class="bg-amber-600 hover:bg-amber-700 text-white px-2 py-1 rounded text-[11px] font-semibold">Edit</button><button onclick="openQuotePrintModal('${q.id}')" class="bg-slate-900 hover:bg-slate-700 text-white px-2 py-1 rounded text-[11px] font-semibold">Print / PDF</button>${q.status!=='Converted'?`<button onclick="convertQuoteToSO('${q.id}')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-2 py-1 rounded text-[11px] font-semibold">Finalize SO</button>`:''}</td></tr>`;
             }).join('')}</tbody></table>
           </div>`;
       }
@@ -5864,7 +5869,7 @@
         out.innerHTML = `
           <div class="bg-white rounded-xl border border-slate-200 table-wrap">
             <table class="w-full text-xs"><thead class="bg-slate-50 border-b"><tr><th class="p-2.5 text-left">SO Number</th><th class="p-2.5 text-left">Date</th><th class="p-2.5 text-left">Stream</th><th class="p-2.5 text-left">Customer / Scope</th><th class="p-2.5 text-right">Basic ₹</th><th class="p-2.5 text-right">Mgmt (2%)</th><th class="p-2.5 text-right">Warr (3%)</th><th class="p-2.5 text-right">Final Cost</th><th class="p-2.5 text-right">Open</th></tr></thead>
-            <tbody>${db.salesOrders.map(s => `<tr class="border-b last:border-0"><td class="p-2.5 font-mono font-bold text-blue-800">${s.soNumber}</td><td class="p-2.5">${s.date}</td><td class="p-2.5">${s.stream}</td><td class="p-2.5"><b>${s.customer}</b> — ${s.projectName}</td><td class="p-2.5 text-right">${fmtINR(s.basicPrice)}</td><td class="p-2.5 text-right">${fmtINR(s.mgmtCost)}</td><td class="p-2.5 text-right">${fmtINR(s.warrantyProv)}</td><td class="p-2.5 text-right font-bold">${fmtINR(s.finalCost)}</td><td class="p-2.5 text-right"><button onclick="changeActiveSO('${s.soNumber}');goTab('snapshot');" class="bg-slate-900 text-white px-2.5 py-1 rounded text-[11px]">Snapshot</button></td></tr>`).join('')}</tbody></table>
+            <tbody>${db.salesOrders.map(s => `<tr class="border-b last:border-0"><td class="p-2.5 font-mono font-bold text-blue-800">${s.soNumber}</td><td class="p-2.5">${s.date}</td><td class="p-2.5">${s.stream}</td><td class="p-2.5"><b>${s.customer}</b> — ${s.projectName}</td><td class="p-2.5 text-right">${fmtINR(s.basicPrice)}</td><td class="p-2.5 text-right">${fmtINR(s.mgmtCost)}</td><td class="p-2.5 text-right">${fmtINR(s.warrantyProv)}</td><td class="p-2.5 text-right font-bold">${fmtINR(s.finalCost)}</td><td class="p-2.5 text-right whitespace-nowrap space-x-1"><button onclick="openEditSOModal('${s.soNumber}')" class="bg-amber-600 hover:bg-amber-700 text-white px-2 py-1 rounded text-[11px] font-semibold">Edit</button><button onclick="openSOPrintModal('${s.soNumber}')" class="bg-slate-900 hover:bg-slate-700 text-white px-2 py-1 rounded text-[11px] font-semibold">Print SO</button><button onclick="changeActiveSO('${s.soNumber}');goTab('snapshot');" class="bg-blue-700 text-white px-2 py-1 rounded text-[11px]">Snapshot</button></td></tr>`).join('')}</tbody></table>
           </div>`;
       }
 
@@ -6051,7 +6056,7 @@
       else if (currentTab === 'vendorPOs') {
         t.textContent = `5. Purchase — Vendor POs (${soNo})`;
         sub.textContent = 'GSTIN-validated Vendor POs with 18% GST, Email & WhatsApp send actions';
-        out.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 table-wrap"><table class="w-full text-xs"><thead class="bg-slate-50 border-b"><tr><th class="p-2.5 text-left">PO No</th><th class="p-2.5 text-left">GSTIN</th><th class="p-2.5 text-left">Vendor</th><th class="p-2.5 text-left">Item</th><th class="p-2.5 text-right">Base ₹</th><th class="p-2.5 text-right">GST (18%)</th><th class="p-2.5 text-right">Total w/ GST</th><th class="p-2.5 text-center">Send to Vendor</th></tr></thead><tbody>${db.vendorPOs.filter(x=>x.soNumber===soNo).map(po=>`<tr class="border-b last:border-0"><td class="p-2.5 font-semibold">${po.id}</td><td class="p-2.5 font-mono text-[11px]">${po.gstin||'—'}</td><td class="p-2.5">${po.vendor}</td><td class="p-2.5">${po.item}</td><td class="p-2.5 text-right">${fmtINR(po.baseAmount)}</td><td class="p-2.5 text-right">${fmtINR((po.cgst||0)+(po.sgst||0)+(po.igst||0))}</td><td class="p-2.5 text-right font-bold">${fmtINR(po.amount)}</td><td class="p-2.5 text-center whitespace-nowrap"><button onclick="emailVendorPO('${po.id.replace(/'/g,"\'")}')" class="bg-blue-700 hover:bg-blue-800 text-white px-2 py-1 rounded text-[10px] font-semibold mr-1">Email</button><button onclick="whatsappVendorPO('${po.id.replace(/'/g,"\'")}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-1 rounded text-[10px] font-semibold">WhatsApp</button></td></tr>`).join('')}</tbody></table></div>`;
+        out.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 table-wrap"><table class="w-full text-xs"><thead class="bg-slate-50 border-b"><tr><th class="p-2.5 text-left">PO No</th><th class="p-2.5 text-left">GSTIN</th><th class="p-2.5 text-left">Vendor</th><th class="p-2.5 text-left">Item</th><th class="p-2.5 text-right">Base ₹</th><th class="p-2.5 text-right">GST (18%)</th><th class="p-2.5 text-right">Total w/ GST</th><th class="p-2.5 text-center">Send to Vendor</th></tr></thead><tbody>${db.vendorPOs.filter(x=>x.soNumber===soNo).map(po=>`<tr class="border-b last:border-0"><td class="p-2.5 font-semibold">${po.id}</td><td class="p-2.5 font-mono text-[11px]">${po.gstin||'—'}</td><td class="p-2.5">${po.vendor}</td><td class="p-2.5">${po.item}</td><td class="p-2.5 text-right">${fmtINR(po.baseAmount)}</td><td class="p-2.5 text-right">${fmtINR((po.cgst||0)+(po.sgst||0)+(po.igst||0))}</td><td class="p-2.5 text-right font-bold">${fmtINR(po.amount)}</td><td class="p-2.5 text-center whitespace-nowrap"><button onclick="changeActiveSO('${po.soNumber}');goTab('printPO');" class="bg-slate-900 hover:bg-slate-700 text-white px-2 py-1 rounded text-[10px] font-semibold mr-1">Print PO</button><button onclick="emailVendorPO('${po.id.replace(/'/g,"\'")}')" class="bg-blue-700 hover:bg-blue-800 text-white px-2 py-1 rounded text-[10px] font-semibold mr-1">Email</button><button onclick="whatsappVendorPO('${po.id.replace(/'/g,"\'")}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-1 rounded text-[10px] font-semibold">WhatsApp</button></td></tr>`).join('')}</tbody></table></div>`;
       }
 
       else if (currentTab === 'billing') {
@@ -6307,20 +6312,52 @@
       }
 
       else if (currentTab === 'serviceTickets') {
-        t.textContent = `6. Service — Warranty & Complaint Tickets (${soNo})`;
-        const wUsed = db.serviceTickets.filter(x=>x.soNumber===soNo).reduce((a,b)=>a+Number(b.cost||0),0);
-        sub.textContent = `Warranty Provision: ${fmtINR(so.warrantyProv)} | Used: ${fmtINR(wUsed)} | Remaining: ${fmtINR((so.warrantyProv||0)-wUsed)}`;
+        const showAll = !!window._svcShowAllSOs;
+        const qSvc = (window._svcSearch || '').trim().toLowerCase();
+        const pickerSO = window._svcFormSO || soNo;
+        const pickedObj = (db.salesOrders || []).find(s => s.soNumber === pickerSO) || so;
+        const baseList = showAll ? (db.serviceTickets || []) : (db.serviceTickets || []).filter(x => x.soNumber === soNo);
+        const rows = baseList.filter(tk => {
+          if (!qSvc) return true;
+          const soRec = (db.salesOrders || []).find(s => s.soNumber === tk.soNumber) || {};
+          return [tk.id, tk.soNumber, tk.customer, tk.issue, tk.spareUsed, soRec.projectName].some(v => String(v || '').toLowerCase().includes(qSvc));
+        });
+        const wProv = pickedObj.warrantyEnabled === false ? 0 : Number(pickedObj.warrantyProv || 0);
+        const wUsed = (db.serviceTickets || []).filter(x => x.soNumber === pickerSO).reduce((a, b) => a + Number(b.cost || 0), 0);
+        t.textContent = `6. Service — Warranty & Complaint Tickets`;
+        sub.textContent = `Lookup SO: ${pickerSO} (${pickedObj.customer}) • ${pickedObj.warrantyEnabled === false ? 'No Warranty Flagged' : `Prov: ${fmtINR(wProv)} | Used: ${fmtINR(wUsed)} | Bal: ${fmtINR(wProv - wUsed)}`}`;
         out.innerHTML = `
-          <form onsubmit="addTicket(event)" class="bg-white p-4 rounded-xl border border-slate-200 mb-4 grid grid-cols-1 md:grid-cols-5 gap-2">
+          <div class="bg-white p-3 rounded-xl border border-slate-200 mb-3 flex flex-wrap items-center gap-2 text-xs">
+            <input value="${window._svcSearch || ''}" oninput="window._svcSearch=this.value;render();" placeholder="Locate by SO No (e.g. 2026/12/001), Customer, Ticket ID..." class="flex-1 min-w-[220px]" />
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-50 border rounded cursor-pointer font-medium">
+              <input type="checkbox" ${showAll ? 'checked' : ''} onchange="window._svcShowAllSOs=this.checked;render();" /> Show All SOs
+            </label>
+          </div>
+          <form onsubmit="addTicket(event)" class="bg-white p-4 rounded-xl border border-slate-200 mb-4 grid grid-cols-1 md:grid-cols-6 gap-2">
+            <select name="soNumber" onchange="window._svcFormSO=this.value;render();" class="font-mono md:col-span-2">${(db.salesOrders || []).map(s => `<option value="${s.soNumber}" ${s.soNumber===pickerSO?'selected':''}>${s.soNumber} — ${s.customer}</option>`).join('')}</select>
             <select name="type"><option>Warranty Complaint</option><option>AMC Visit</option><option>Chargeable Service</option></select>
             <input name="issue" placeholder="Complaint / Work Description" required />
             <input name="spareUsed" placeholder="Spare SKU (optional)" />
-            <input name="cost" type="number" placeholder="Cost ₹" value="0" required />
-            <button class="bg-blue-700 text-white px-4 rounded text-xs font-semibold">Generate Ticket</button>
+            <div class="flex gap-1">
+              <input name="cost" type="number" placeholder="Cost ₹" value="0" class="w-24" required />
+              <button class="flex-1 bg-blue-700 text-white px-3 rounded text-xs font-semibold">Log Ticket</button>
+            </div>
           </form>
           <div class="bg-white rounded-xl border border-slate-200 table-wrap">
-            <table class="w-full text-xs"><thead class="bg-slate-50 border-b"><tr><th class="p-2.5 text-left">Ticket</th><th class="p-2.5 text-left">Type</th><th class="p-2.5 text-left">Issue</th><th class="p-2.5 text-left">Spare</th><th class="p-2.5 text-right">Cost ₹</th><th class="p-2.5 text-left">Status</th><th class="p-2.5 text-right">Action</th></tr></thead>
-            <tbody>${db.serviceTickets.filter(x=>x.soNumber===soNo).map(tk=>`<tr class="border-b last:border-0"><td class="p-2.5 font-semibold">${tk.id}</td><td class="p-2.5">${tk.type}</td><td class="p-2.5">${tk.issue}</td><td class="p-2.5 font-mono text-[11px]">${tk.spareUsed||'—'}</td><td class="p-2.5 text-right font-semibold">${fmtINR(tk.cost)}</td><td class="p-2.5"><span class="badge ${tk.status==='Closed'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${tk.status}</span></td><td class="p-2.5 text-right">${tk.status!=='Closed'?`<button onclick="closeTicket('${tk.id}')" class="bg-slate-900 text-white px-2 py-1 rounded text-[11px]">Close</button>`:'—'}</td></tr>`).join('')}</tbody></table>
+            <table class="w-full text-xs"><thead class="bg-slate-50 border-b"><tr><th class="p-2.5 text-left">Ticket</th><th class="p-2.5 text-left">SO No</th><th class="p-2.5 text-left">Customer</th><th class="p-2.5 text-left">Type / Issue</th><th class="p-2.5 text-right">Cost ₹</th><th class="p-2.5 text-left">Status</th><th class="p-2.5 text-right">Send / Action</th></tr></thead>
+            <tbody>${rows.map(tk => `<tr class="border-b last:border-0">
+              <td class="p-2.5 font-semibold">${tk.id}</td>
+              <td class="p-2.5 font-mono text-blue-800"><button onclick="changeActiveSO('${tk.soNumber}');window._svcFormSO='${tk.soNumber}';render();" class="underline">${tk.soNumber}</button></td>
+              <td class="p-2.5">${tk.customer || ''}</td>
+              <td class="p-2.5"><span class="badge bg-slate-100 text-slate-700 mr-1">${tk.type}</span>${tk.issue}</td>
+              <td class="p-2.5 text-right font-semibold">${fmtINR(tk.cost)}</td>
+              <td class="p-2.5"><span class="badge ${tk.status==='Closed'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${tk.status}</span></td>
+              <td class="p-2.5 text-right whitespace-nowrap space-x-1">
+                <button onclick="whatsappTicket('${tk.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-1 rounded text-[10px] font-semibold">WA</button>
+                <button onclick="emailTicket('${tk.id}')" class="bg-blue-700 hover:bg-blue-800 text-white px-2 py-1 rounded text-[10px] font-semibold">Email</button>
+                ${tk.status!=='Closed'?`<button onclick="closeTicket('${tk.id}')" class="bg-slate-900 text-white px-2 py-1 rounded text-[10px] font-semibold">Close</button>`:''}
+              </td>
+            </tr>`).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">No matching service tickets.</td></tr>'}</tbody></table>
           </div>`;
       }
     }
@@ -6591,7 +6628,7 @@
     function addBOQ(e) { e.preventDefault(); const f = new FormData(e.target); const pt = db.parts.find(p => p.code === f.get('partCode')); db.boq.push({ id: uid('BOQ'), soNumber: db.activeSO, code: pt.code, name: pt.name, unit: pt.unit, boqQty: Number(f.get('boqQty')), rate: pt.rate || 0, source: f.get('source') }); save(); render(); }
     function addRfq3(e) { e.preventDefault(); const f = new FormData(e.target); const arr = [{n:f.get('v1Name'),r:Number(f.get('v1Rate'))},{n:f.get('v2Name'),r:Number(f.get('v2Rate'))},{n:f.get('v3Name'),r:Number(f.get('v3Rate'))}].sort((a,b)=>a.r-b.r); db.rfq3.push({ id: uid('RFQ'), date: today(), soNumber: db.activeSO, item: f.get('item'), v1Name: f.get('v1Name'), v1Rate: f.get('v1Rate'), v2Name: f.get('v2Name'), v2Rate: f.get('v2Rate'), v3Name: f.get('v3Name'), v3Rate: f.get('v3Rate'), selected: arr[0].n, status: 'L1 Selected' }); save(); render(); }
     function addSiteExp(e) { e.preventDefault(); const f = new FormData(e.target); db.siteExpenses.push({ id: uid('EXP'), date: today(), soNumber: db.activeSO, category: f.get('category'), amount: Number(f.get('amount')), paidBy: f.get('paidBy'), remarks: f.get('remarks')||'' }); save(); render(); }
-    function addTicket(e) { e.preventDefault(); const f = new FormData(e.target); db.serviceTickets.push({ id: uid('TKT'), date: today(), soNumber: db.activeSO, customer: activeSOObj().customer, type: f.get('type'), issue: f.get('issue'), spareUsed: f.get('spareUsed'), cost: Number(f.get('cost')), status: 'Open' }); save(); render(); }
+    function addTicket(e) { e.preventDefault(); const f = new FormData(e.target); const targetSO = f.get('soNumber') || db.activeSO; const soRec = (db.salesOrders || []).find(s => s.soNumber === targetSO) || activeSOObj(); const newId = uid('TKT'); db.serviceTickets.push({ id: newId, date: today(), soNumber: targetSO, customer: soRec ? soRec.customer : '', type: f.get('type'), issue: f.get('issue'), spareUsed: f.get('spareUsed'), cost: Number(f.get('cost') || 0), status: 'Open' }); window._svcFormSO = targetSO; save(); render(); if (confirm(`Ticket ${newId} logged for ${soRec.customer} (SO: ${targetSO}). Send WhatsApp notification now?`)) { whatsappTicket(newId); } }
     function closeTicket(id) { const tk = db.serviceTickets.find(x => x.id === id); if (tk) { tk.status = 'Closed'; save(); render(); } }
     function exportEInvoiceJSON(invId) {
       const inv = db.invoices.find(i => i.id === invId); if (!inv) return;
@@ -6802,6 +6839,333 @@ Please share your best rate, GST, delivery lead time & payment terms.
         }
       };
       reader.readAsText(file);
+    }
+  </script>
+
+
+  <!-- Quote Editor Modal -->
+  <div id="quoteEditModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 no-print" onclick="if(event.target===this)closeModal('quoteEditModal')">
+    <div class="bg-white rounded-xl border border-slate-300 w-full max-w-4xl max-h-[92vh] overflow-y-auto p-5 shadow-2xl">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <div>
+          <div class="text-xs font-bold uppercase text-blue-800">Negotiation &amp; Revision Editor</div>
+          <h2 id="qeTitle" class="text-base font-bold text-slate-900">Edit Quotation</h2>
+        </div>
+        <button onclick="closeModal('quoteEditModal')" class="text-slate-400 hover:text-slate-800 text-xl">&times;</button>
+      </div>
+      <form onsubmit="saveEditedQuote(event)" class="space-y-4 text-xs">
+        <input type="hidden" id="qeId" />
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
+          <div><label class="text-slate-500 block mb-0.5">Revision</label><input id="qeRev" placeholder="Rev-1" class="w-full" /></div>
+          <div><label class="text-slate-500 block mb-0.5">Stream</label><select id="qeStream" class="w-full"><option>Project Sales</option><option>Standard Factory Product</option><option>Service / Spares / AMC</option></select></div>
+          <div class="md:col-span-2"><label class="text-slate-500 block mb-0.5">Customer Name</label><input id="qeCustomer" class="w-full" required /></div>
+          <div class="md:col-span-2"><label class="text-slate-500 block mb-0.5">Scope / Project Title</label><input id="qeProject" class="w-full" required /></div>
+          <div><label class="text-slate-500 block mb-0.5">Customer GSTIN</label><input id="qeGstin" class="w-full font-mono uppercase" /></div>
+          <div><label class="text-slate-500 block mb-0.5">Warranty % (0 = None)</label><input id="qeWarrantyPct" type="number" step="0.1" class="w-full" /></div>
+        </div>
+
+        <div class="border rounded-lg p-3 bg-slate-50">
+          <div class="flex justify-between items-center mb-2">
+            <span class="font-bold text-slate-800">Editable Line Items (Item, Scope, Qty, Rate, Amount)</span>
+            <button type="button" onclick="addQeRow()" class="bg-blue-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold">+ Add Row</button>
+          </div>
+          <div class="table-wrap bg-white border rounded">
+            <table class="w-full text-xs">
+              <thead class="bg-slate-100 border-b"><tr><th class="p-2 text-left">Code</th><th class="p-2 text-left">Item / Scope</th><th class="p-2 text-left">Unit</th><th class="p-2 text-right">Qty</th><th class="p-2 text-right">Rate ₹</th><th class="p-2 text-right">Amount ₹</th><th class="p-2"></th></tr></thead>
+              <tbody id="qeItemsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-6 gap-2">
+          <div><label class="text-slate-500 block mb-0.5">Basic ₹</label><input id="qeBasic" type="number" step="0.01" class="w-full font-semibold" /></div>
+          <div><label class="text-slate-500 block mb-0.5">Transport ₹</label><input id="qeTransport" type="number" step="0.01" class="w-full" /></div>
+          <div><label class="text-slate-500 block mb-0.5">Travel ₹</label><input id="qeTravel" type="number" step="0.01" class="w-full" /></div>
+          <div><label class="text-slate-500 block mb-0.5">Loading ₹</label><input id="qeLoading" type="number" step="0.01" class="w-full" /></div>
+          <div><label class="text-slate-500 block mb-0.5">Scaffold/MHE ₹</label><input id="qeScaffold" type="number" step="0.01" class="w-full" /></div>
+          <div><label class="text-slate-500 block mb-0.5">Mgmt %</label><input id="qeMgmtPct" type="number" step="0.1" class="w-full" /></div>
+        </div>
+
+        <div>
+          <label class="text-slate-500 block mb-0.5">Terms &amp; Conditions (for Quote Print / PDF)</label>
+          <textarea id="qeTerms" rows="4" class="w-full"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t">
+          <button type="button" onclick="closeModal('quoteEditModal')" class="px-4 py-1.5 rounded bg-slate-100 text-slate-700 font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 rounded bg-blue-700 hover:bg-blue-800 text-white font-semibold">Save Quotation Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sales Order Editor Modal -->
+  <div id="soEditModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 no-print" onclick="if(event.target===this)closeModal('soEditModal')">
+    <div class="bg-white rounded-xl border border-slate-300 w-full max-w-2xl p-5 shadow-2xl">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <div>
+          <div class="text-xs font-bold uppercase text-emerald-700">Negotiation &amp; Warranty Control</div>
+          <h2 id="soeTitle" class="text-base font-bold text-slate-900">Edit Sales Order</h2>
+        </div>
+        <button onclick="closeModal('soEditModal')" class="text-slate-400 hover:text-slate-800 text-xl">&times;</button>
+      </div>
+      <form onsubmit="saveEditedSO(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="soeNo" />
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+          <div><label class="text-slate-500 block mb-0.5">Customer Name</label><input id="soeCustomer" class="w-full" required /></div>
+          <div><label class="text-slate-500 block mb-0.5">Scope / Project Name</label><input id="soeProject" class="w-full" required /></div>
+          <div><label class="text-slate-500 block mb-0.5">Negotiated Basic Price ₹</label><input id="soeBasic" type="number" step="0.01" class="w-full" required /></div>
+          <div><label class="text-slate-500 block mb-0.5">Status</label><select id="soeStatus" class="w-full"><option>Active</option><option>Under Negotiation</option><option>Dispatched</option><option>Completed</option></select></div>
+          <div><label class="text-slate-500 block mb-0.5">Transport ₹</label><input id="soeTransport" type="number" step="0.01" class="w-full" /></div>
+          <div><label class="text-slate-500 block mb-0.5">Travel/Stay ₹</label><input id="soeTravel" type="number" step="0.01" class="w-full" /></div>
+          <div><label class="text-slate-500 block mb-0.5">Loading ₹</label><input id="soeLoading" type="number" step="0.01" class="w-full" /></div>
+          <div><label class="text-slate-500 block mb-0.5">Scaffold/MHE ₹</label><input id="soeScaffold" type="number" step="0.01" class="w-full" /></div>
+        </div>
+        <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+          <label class="inline-flex items-center gap-2 font-semibold text-slate-900 cursor-pointer">
+            <input id="soeWarrantyEnabled" type="checkbox" onchange="document.getElementById('soeWarrantyPct').disabled=!this.checked" />
+            Warranty Applicable on this SO
+          </label>
+          <div class="flex items-center gap-2">
+            <span class="text-slate-600">Warranty %:</span>
+            <input id="soeWarrantyPct" type="number" step="0.1" class="w-20 text-right" />
+          </div>
+        </div>
+        <div><label class="text-slate-500 block mb-0.5">Payment Milestones / Notes</label><textarea id="soeNotes" rows="2" class="w-full" placeholder="e.g. 50% Advance, 40% before dispatch, 10% commissioning"></textarea></div>
+        <div class="flex justify-end gap-2 pt-2 border-t">
+          <button type="button" onclick="closeModal('soEditModal')" class="px-4 py-1.5 rounded bg-slate-100 text-slate-700 font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-semibold">Save SO Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Printable Document Modal (Quote / SO / PO) -->
+  <div id="docPrintModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('docPrintModal')">
+    <div class="bg-white rounded-xl border border-slate-300 w-full max-w-4xl max-h-[94vh] overflow-y-auto p-5 shadow-2xl">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-4 no-print">
+        <div class="font-bold text-sm text-slate-900">Print / PDF Preview</div>
+        <div class="flex flex-wrap gap-2" id="docPrintActions"></div>
+      </div>
+      <div id="docPrintSheet"></div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_TERMS = [
+      '1. Validity: Quotation valid for 15 days from date of issue.',
+      '2. GST: 18% extra as applicable (CGST+SGST for intra-state Maharashtra, IGST for inter-state).',
+      '3. Payment Terms: 50% Advance with PO, 40% prior to dispatch, 10% after commissioning.',
+      '4. Delivery: Ex-works Bhiwandi / site as specified; freight & unloading extra unless stated.',
+      '5. Warranty: Standard 12 months against manufacturing defects (or as explicitly marked on PO/SO).'
+    ].join('\n');
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    let _qeDraftItems = [];
+    function openEditQuoteModal(qId) {
+      const q = (db.quotations || []).find(x => x.id === qId);
+      if (!q) return;
+      document.getElementById('qeId').value = q.id;
+      document.getElementById('qeTitle').textContent = `Edit Quotation — ${q.id}`;
+      document.getElementById('qeRev').value = q.rev || 'Rev-0';
+      document.getElementById('qeStream').value = q.stream || 'Project Sales';
+      document.getElementById('qeCustomer').value = q.customer || '';
+      document.getElementById('qeProject').value = q.projectName || '';
+      document.getElementById('qeGstin').value = q.gstin || '';
+      document.getElementById('qeWarrantyPct').value = q.warrantyEnabled === false ? 0 : (q.warrantyPct ?? 3);
+      document.getElementById('qeBasic').value = q.basicPrice ?? 0;
+      document.getElementById('qeTransport').value = q.transport ?? 0;
+      document.getElementById('qeTravel').value = q.travelExp ?? 0;
+      document.getElementById('qeLoading').value = q.loading ?? 0;
+      document.getElementById('qeScaffold').value = q.scaffoldMhe ?? 0;
+      document.getElementById('qeMgmtPct').value = q.mgmtPct ?? 2;
+      document.getElementById('qeTerms').value = q.terms || DEFAULT_TERMS;
+      _qeDraftItems = (q.boqItems || []).map(it => ({ ...it }));
+      renderQeRows();
+      document.getElementById('quoteEditModal').classList.remove('hidden');
+    }
+    function renderQeRows() {
+      const body = document.getElementById('qeItemsBody');
+      body.innerHTML = _qeDraftItems.map((it, idx) => {
+        const amt = Number(it.qty || 0) * Number(it.rate || 0);
+        return `<tr class="border-b">
+          <td class="p-1.5"><input value="${it.code||''}" onchange="_qeDraftItems[${idx}].code=this.value" class="w-24 font-mono" /></td>
+          <td class="p-1.5"><input value="${it.name||''}" onchange="_qeDraftItems[${idx}].name=this.value" class="w-full" /></td>
+          <td class="p-1.5"><input value="${it.unit||'Nos'}" onchange="_qeDraftItems[${idx}].unit=this.value" class="w-16" /></td>
+          <td class="p-1.5"><input type="number" step="0.01" value="${it.qty||0}" onchange="_qeDraftItems[${idx}].qty=Number(this.value);syncQeBasic();" class="w-20 text-right" /></td>
+          <td class="p-1.5"><input type="number" step="0.01" value="${it.rate||0}" onchange="_qeDraftItems[${idx}].rate=Number(this.value);syncQeBasic();" class="w-24 text-right" /></td>
+          <td class="p-1.5 text-right font-semibold">${fmtINR(amt)}</td>
+          <td class="p-1.5 text-right"><button type="button" onclick="_qeDraftItems.splice(${idx},1);renderQeRows();syncQeBasic();" class="text-rose-600 text-[11px]">✕</button></td>
+        </tr>`;
+      }).join('');
+    }
+    function addQeRow() {
+      _qeDraftItems.push({ code: 'CUSTOM', name: 'Negotiated Scope Item', unit: 'Nos', qty: 1, rate: 0, source: 'Outsource' });
+      renderQeRows();
+    }
+    function syncQeBasic() {
+      const sum = _qeDraftItems.reduce((s, it) => s + Number(it.qty || 0) * Number(it.rate || 0), 0);
+      if (sum > 0) document.getElementById('qeBasic').value = sum;
+      renderQeRows();
+    }
+    function saveEditedQuote(e) {
+      e.preventDefault();
+      const qId = document.getElementById('qeId').value;
+      const q = (db.quotations || []).find(x => x.id === qId);
+      if (!q) return;
+      const wPct = Number(document.getElementById('qeWarrantyPct').value || 0);
+      q.rev = document.getElementById('qeRev').value.trim() || 'Rev-0';
+      q.stream = document.getElementById('qeStream').value;
+      q.customer = document.getElementById('qeCustomer').value.trim();
+      q.projectName = document.getElementById('qeProject').value.trim();
+      q.gstin = document.getElementById('qeGstin').value.trim().toUpperCase();
+      q.warrantyPct = wPct;
+      q.warrantyEnabled = wPct > 0;
+      q.basicPrice = Number(document.getElementById('qeBasic').value || 0);
+      q.transport = Number(document.getElementById('qeTransport').value || 0);
+      q.travelExp = Number(document.getElementById('qeTravel').value || 0);
+      q.loading = Number(document.getElementById('qeLoading').value || 0);
+      q.scaffoldMhe = Number(document.getElementById('qeScaffold').value || 0);
+      q.mgmtPct = Number(document.getElementById('qeMgmtPct').value || 0);
+      q.terms = document.getElementById('qeTerms').value;
+      q.boqItems = _qeDraftItems.map(it => ({ ...it }));
+      save();
+      closeModal('quoteEditModal');
+      render();
+    }
+
+    function openQuotePrintModal(qId) {
+      const q = (db.quotations || []).find(x => x.id === qId);
+      if (!q) return;
+      const items = q.boqItems && q.boqItems.length ? q.boqItems : [{ code: 'SCOPE', name: q.projectName, unit: 'Lot', qty: 1, rate: q.basicPrice }];
+      const subTotal = items.reduce((s, it) => s + Number(it.qty || 0) * Number(it.rate || 0), 0) || Number(q.basicPrice || 0);
+      const gst18 = +(subTotal * 0.18).toFixed(2);
+      const grandTotal = +(subTotal + gst18).toFixed(2);
+      const termsText = (q.terms || DEFAULT_TERMS).replace(/\n/g, '<br/>');
+      document.getElementById('docPrintActions').innerHTML = `
+        <button onclick="emailQuote('${q.id}')" class="bg-blue-700 hover:bg-blue-800 text-white px-3 py-1.5 rounded text-xs font-semibold">Email Quote</button>
+        <button onclick="whatsappQuote('${q.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded text-xs font-semibold">WhatsApp Quote</button>
+        <button onclick="window.print()" class="bg-slate-900 text-white px-3 py-1.5 rounded text-xs font-semibold">Print / Save PDF</button>
+        <button onclick="closeModal('docPrintModal')" class="bg-slate-100 text-slate-800 px-3 py-1.5 rounded text-xs font-semibold">Close</button>`;
+      document.getElementById('docPrintSheet').innerHTML = `
+        <div class="text-xs text-slate-900">
+          <div class="flex justify-between border-b-2 border-slate-900 pb-3 mb-4">
+            <div><div class="text-lg font-black">${db.sellerLegalName}</div><div>${db.sellerAddress} - ${db.sellerPin}</div><div>GSTIN: <span class="font-mono font-semibold">${db.sellerGstin}</span> • info@avplcoldchain.com • +91-9769122762</div></div>
+            <div class="text-right"><div class="text-base font-bold text-blue-900">QUOTATION</div><div>No: <b>${q.id}</b> (${q.rev || 'Rev-0'})</div><div>Date: <b>${q.date}</b></div></div>
+          </div>
+          <div class="mb-4 p-3 bg-slate-50 rounded border"><div><b>To:</b> ${q.customer} ${q.gstin ? `<span class="font-mono text-slate-600">(GSTIN: ${q.gstin})</span>` : ''}</div><div><b>Subject / Scope:</b> ${q.projectName}</div></div>
+          <table class="w-full border border-slate-300 mb-4"><thead class="bg-slate-100"><tr><th class="p-2 border text-left">#</th><th class="p-2 border text-left">Code</th><th class="p-2 border text-left">Item &amp; Scope</th><th class="p-2 border text-left">Unit</th><th class="p-2 border text-right">Qty</th><th class="p-2 border text-right">Rate</th><th class="p-2 border text-right">Amount</th></tr></thead>
+          <tbody>${items.map((it, i) => `<tr><td class="p-2 border">${i+1}</td><td class="p-2 border font-mono">${it.code||''}</td><td class="p-2 border">${it.name||''}</td><td class="p-2 border">${it.unit||''}</td><td class="p-2 border text-right">${it.qty||0}</td><td class="p-2 border text-right">${fmtINR(it.rate||0)}</td><td class="p-2 border text-right font-semibold">${fmtINR(Number(it.qty||0)*Number(it.rate||0))}</td></tr>`).join('')}</tbody></table>
+          <div class="flex justify-end mb-4"><div class="w-72 border rounded p-3 space-y-1"><div class="flex justify-between"><span>Subtotal</span><b>${fmtINR(subTotal)}</b></div><div class="flex justify-between"><span>GST (18% Est.)</span><b>${fmtINR(gst18)}</b></div><div class="flex justify-between border-t pt-1 text-sm font-bold text-blue-900"><span>Total (Incl. GST)</span><span>${fmtINR(grandTotal)}</span></div></div></div>
+          <div class="border rounded p-3 bg-slate-50 text-[11px] leading-relaxed mb-6"><div class="font-bold mb-1">Terms &amp; Conditions</div><div>${termsText}</div></div>
+          <div class="flex justify-between pt-4 border-t"><div>For ${db.sellerLegalName}</div><div>Authorized Signatory</div></div>
+        </div>`;
+      document.getElementById('docPrintModal').classList.remove('hidden');
+    }
+
+    function emailQuote(qId) {
+      const q = (db.quotations || []).find(x => x.id === qId); if (!q) return;
+      const to = prompt(`Enter Customer Email for ${q.customer}:`, ''); if (to === null) return;
+      const sub = `Quotation ${q.id} (${q.rev || 'Rev-0'}) — ${q.projectName} | Asha Ventures Pvt. Ltd.`;
+      const body = `Dear ${q.customer},\n\nPlease find our quotation summary for ${q.projectName}:\nQuotation No: ${q.id} (${q.rev || 'Rev-0'})\nBasic Value: Rs. ${Number(q.basicPrice || 0).toLocaleString('en-IN')}\n\nTerms & Conditions:\n${q.terms || DEFAULT_TERMS}\n\nRegards,\nRavi Kadukar\nAsha Ventures Pvt. Ltd. (GoCold)\n+91-9769122762`;
+      window.location.href = `mailto:${encodeURIComponent(to.trim())}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+    }
+    function whatsappQuote(qId) {
+      const q = (db.quotations || []).find(x => x.id === qId); if (!q) return;
+      const ph = prompt(`Enter WhatsApp number with country code for ${q.customer} (e.g. 919820011223):`, ''); if (ph === null) return;
+      const cleanPh = ph.replace(/[^0-9]/g, '');
+      const msg = `*QUOTATION — ASHA VENTURES PVT. LTD.*\nQtn: ${q.id} (${q.rev || 'Rev-0'})\nCustomer: ${q.customer}\nScope: ${q.projectName}\nBasic: Rs. ${Number(q.basicPrice || 0).toLocaleString('en-IN')}\n\n— Ravi Kadukar, AVPL Coldchain (+91-9769122762)`;
+      window.open(cleanPh ? `https://wa.me/${cleanPh}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function openEditSOModal(soNo) {
+      const s = (db.salesOrders || []).find(x => x.soNumber === soNo); if (!s) return;
+      const enabled = s.warrantyEnabled !== false && Number(s.warrantyProv || 0) > 0;
+      document.getElementById('soeNo').value = s.soNumber;
+      document.getElementById('soeTitle').textContent = `Edit Sales Order — ${s.soNumber}`;
+      document.getElementById('soeCustomer').value = s.customer || '';
+      document.getElementById('soeProject').value = s.projectName || '';
+      document.getElementById('soeBasic').value = s.basicPrice ?? 0;
+      document.getElementById('soeStatus').value = s.status || 'Active';
+      document.getElementById('soeTransport').value = s.transport ?? 0;
+      document.getElementById('soeTravel').value = s.travelExp ?? 0;
+      document.getElementById('soeLoading').value = s.loading ?? 0;
+      document.getElementById('soeScaffold').value = s.scaffoldMhe ?? 0;
+      document.getElementById('soeWarrantyEnabled').checked = enabled;
+      document.getElementById('soeWarrantyPct').value = s.warrantyPct ?? 3;
+      document.getElementById('soeWarrantyPct').disabled = !enabled;
+      document.getElementById('soeNotes').value = s.notes || '';
+      document.getElementById('soEditModal').classList.remove('hidden');
+    }
+    function saveEditedSO(e) {
+      e.preventDefault();
+      const soNo = document.getElementById('soeNo').value;
+      const s = (db.salesOrders || []).find(x => x.soNumber === soNo); if (!s) return;
+      const wEnabled = document.getElementById('soeWarrantyEnabled').checked;
+      const wPct = wEnabled ? Number(document.getElementById('soeWarrantyPct').value || 3) : 0;
+      s.customer = document.getElementById('soeCustomer').value.trim();
+      s.projectName = document.getElementById('soeProject').value.trim();
+      s.basicPrice = Number(document.getElementById('soeBasic').value || 0);
+      s.status = document.getElementById('soeStatus').value;
+      s.transport = Number(document.getElementById('soeTransport').value || 0);
+      s.travelExp = Number(document.getElementById('soeTravel').value || 0);
+      s.loading = Number(document.getElementById('soeLoading').value || 0);
+      s.scaffoldMhe = Number(document.getElementById('soeScaffold').value || 0);
+      s.warrantyEnabled = wEnabled;
+      s.warrantyPct = wPct;
+      s.notes = document.getElementById('soeNotes').value.trim();
+      const b = Number(s.basicPrice || 0);
+      s.mgmtCost = +(b * 0.02).toFixed(2);
+      s.warrantyProv = wEnabled ? +(b * (wPct / 100)).toFixed(2) : 0;
+      s.finalCost = +(b + s.transport + s.mgmtCost + s.travelExp + s.loading + s.scaffoldMhe + s.warrantyProv).toFixed(2);
+      save(); closeModal('soEditModal'); render();
+    }
+    function openSOPrintModal(soNo) {
+      const s = (db.salesOrders || []).find(x => x.soNumber === soNo); if (!s) return;
+      const wText = (s.warrantyEnabled === false || Number(s.warrantyProv || 0) === 0) ? 'No Warranty / Excluded on this SO' : `Applicable (${s.warrantyPct ?? 3}% Provision: ${fmtINR(s.warrantyProv)})`;
+      document.getElementById('docPrintActions').innerHTML = `<button onclick="window.print()" class="bg-slate-900 text-white px-3 py-1.5 rounded text-xs font-semibold">Print / Save PDF</button><button onclick="closeModal('docPrintModal')" class="bg-slate-100 text-slate-800 px-3 py-1.5 rounded text-xs font-semibold">Close</button>`;
+      document.getElementById('docPrintSheet').innerHTML = `
+        <div class="text-xs text-slate-900">
+          <div class="flex justify-between border-b-2 border-slate-900 pb-3 mb-4">
+            <div><div class="text-lg font-black">${db.sellerLegalName}</div><div>${db.sellerAddress} - ${db.sellerPin}</div><div>GSTIN: <span class="font-mono">${db.sellerGstin}</span></div></div>
+            <div class="text-right"><div class="text-base font-bold text-emerald-800">SALES ORDER</div><div>SO No: <b class="font-mono">${s.soNumber}</b></div><div>Date: <b>${s.date}</b></div></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 mb-4 p-3 bg-slate-50 rounded border"><div><b>Customer:</b> ${s.customer}</div><div><b>Stream:</b> ${s.stream}</div><div class="col-span-2"><b>Scope:</b> ${s.projectName}</div><div class="col-span-2"><b>Warranty Status:</b> ${wText}</div></div>
+          <table class="w-full border border-slate-300 mb-4"><tbody>
+            <tr><td class="p-2 border">Basic Order Value</td><td class="p-2 border text-right font-semibold">${fmtINR(s.basicPrice)}</td></tr>
+            <tr><td class="p-2 border">Transport</td><td class="p-2 border text-right">${fmtINR(s.transport)}</td></tr>
+            <tr><td class="p-2 border">Management Provision</td><td class="p-2 border text-right">${fmtINR(s.mgmtCost)}</td></tr>
+            <tr><td class="p-2 border">Travel / Loading / Scaffold</td><td class="p-2 border text-right">${fmtINR(Number(s.travelExp||0)+Number(s.loading||0)+Number(s.scaffoldMhe||0))}</td></tr>
+            <tr><td class="p-2 border">Warranty Provision</td><td class="p-2 border text-right">${s.warrantyEnabled===false ? 'No Warranty' : fmtINR(s.warrantyProv)}</td></tr>
+            <tr class="bg-slate-100 font-bold"><td class="p-2 border">Final SO Value</td><td class="p-2 border text-right">${fmtINR(s.finalCost)}</td></tr>
+          </tbody></table>
+          ${s.notes ? `<div class="p-3 border rounded bg-slate-50 mb-4"><b>Notes / Milestones:</b> ${s.notes}</div>` : ''}
+        </div>`;
+      document.getElementById('docPrintModal').classList.remove('hidden');
+    }
+
+    function findCustomerContact(soNumber, customerName) {
+      const soRec = (db.salesOrders || []).find(s => s.soNumber === soNumber) || {};
+      const lead = (db.leads || []).find(l => (l.customer || '').toLowerCase() === (customerName || soRec.customer || '').toLowerCase()) || {};
+      const phoneMatch = String(lead.contact || '').replace(/[^0-9]/g, '');
+      return { phone: phoneMatch.length === 10 ? '91' + phoneMatch : phoneMatch, email: lead.email || '' };
+    }
+    function whatsappTicket(ticketId) {
+      const tk = (db.serviceTickets || []).find(x => x.id === ticketId); if (!tk) return;
+      const c = findCustomerContact(tk.soNumber, tk.customer);
+      const ph = prompt(`Enter Customer WhatsApp number for ${tk.customer} (e.g. 919820011223):`, c.phone || ''); if (ph === null) return;
+      const cleanPh = ph.replace(/[^0-9]/g, '');
+      const msg = `*SERVICE / WARRANTY TICKET — ASHA VENTURES PVT. LTD.*\nTicket No: *${tk.id}*\nSO No: ${tk.soNumber}\nDate: ${tk.date}\nCustomer: ${tk.customer}\nType: ${tk.type}\nIssue: ${tk.issue}\nStatus: *${tk.status}*\n\nOur service team will coordinate with you shortly. Please quote Ticket No *${tk.id}* for follow-ups.\n— AVPL Coldchain / GoCold (+91-9769122762)`;
+      window.open(cleanPh ? `https://wa.me/${cleanPh}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+    function emailTicket(ticketId) {
+      const tk = (db.serviceTickets || []).find(x => x.id === ticketId); if (!tk) return;
+      const c = findCustomerContact(tk.soNumber, tk.customer);
+      const to = prompt(`Enter Customer Email for ${tk.customer}:`, c.email || ''); if (to === null) return;
+      const subject = `Service Ticket ${tk.id} | SO ${tk.soNumber} — Asha Ventures Pvt. Ltd.`;
+      const body = `Dear ${tk.customer},\n\nYour service/complaint request has been registered:\n\nTicket Number: ${tk.id}\nSO Number: ${tk.soNumber}\nDate: ${tk.date}\nCategory: ${tk.type}\nDescription: ${tk.issue}\nCurrent Status: ${tk.status}\n\nPlease quote Ticket Number ${tk.id} in all future correspondence.\n\nRegards,\nService Team — Asha Ventures Pvt. Ltd. (GoCold)\n+91-9769122762 | info@avplcoldchain.com`;
+      window.location.href = `mailto:${encodeURIComponent(to.trim())}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     }
   </script>
 
