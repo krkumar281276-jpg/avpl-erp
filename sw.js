@@ -1,5 +1,5 @@
-const CACHE_NAME = 'avpl-erp-v25-cache';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'avpl-erp-v26-cache';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './avpl-v26-addons.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
